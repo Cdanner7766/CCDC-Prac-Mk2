@@ -1,0 +1,6 @@
+---
+galaxy_info:
+  author: CDA
+  description: Sets solid dark blue desktop wallpaper on Windows VMs
+  min_ansible_version: "2.9"
+dependencies: []

@@ -12,4 +12,5 @@ galaxy_info:
     - windows
     - dns
     - ccdc
-dependencies: []
+dependencies:
+  - ludus_ccdc_wallpaper

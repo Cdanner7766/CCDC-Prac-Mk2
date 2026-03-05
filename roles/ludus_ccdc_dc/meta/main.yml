@@ -3,4 +3,5 @@ galaxy_info:
   author: CDA
   description: Domain Controller configuration for CCDC practice range
   min_ansible_version: "2.9"
-dependencies: []
+dependencies:
+  - ludus_ccdc_wallpaper

@@ -26,6 +26,7 @@ cd ~/CCDC-Prac-Mk2
 Each role must be registered with Ludus before it can be used in the range config:
 
 ```bash
+ludus ansible role add -d roles/ludus_ccdc_wallpaper
 ludus ansible role add -d roles/ludus_ccdc_dc
 ludus ansible role add -d roles/ludus_ccdc_web_server
 ludus ansible role add -d roles/ludus_ccdc_db_server
@@ -34,6 +35,8 @@ ludus ansible role add -d roles/ludus_ccdc_mail_server
 ludus ansible role add -d roles/ludus_ccdc_dns_server
 ludus ansible role add -d roles/ludus_ccdc_ftp_server
 ```
+
+> **Note:** `ludus_ccdc_wallpaper` must be registered first — it is a shared dependency used by all four Windows roles (dc, file_server, dns_server, workstation).
 
 Verify roles are installed:
 ```bash

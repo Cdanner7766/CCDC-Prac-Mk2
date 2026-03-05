@@ -183,7 +183,7 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
 
 <!-- ── Header ── -->
 <header class="header">
-  <div class="header-brand">&#x25A0; Meridian <span>Corporation</span></div>
+  <div class="header-brand">&#x25A0; Meridian <span>Systems</span></div>
   <nav class="header-nav">
     <a href="home.php" class="active">Home</a>
     <a href="employees.php">Employees</a>

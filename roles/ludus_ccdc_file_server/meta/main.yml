@@ -13,4 +13,5 @@ galaxy_info:
     - smb
     - fileserver
     - ccdc
-dependencies: []
+dependencies:
+  - ludus_ccdc_wallpaper
