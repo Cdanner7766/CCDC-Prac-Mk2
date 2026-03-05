@@ -1,48 +1,48 @@
 # CCDC Practice Competition - Blue Team Credentials
 
-**Domain:** `ludus.domain`
+**Domain:** `zoo.local`
 
 ---
 
 ## Windows Machines
 
-### Domain Controller (DC01-2022)
+### Domain Controller (badger)
 
 | Account | Username | Password |
 |---------|----------|----------|
 | Local Administrator | `Administrator` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
-| Domain User | `LUDUS\domainuser` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
+| Domain User | `ZOO\domainuser` | `password` |
 
-### Windows 11 Workstation (PC01-W11)
-
-| Account | Username | Password |
-|---------|----------|----------|
-| Domain User | `LUDUS\domainuser` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
-| Local Administrator | `Administrator` | `password` |
-
-### File Server (FILESVR)
+### Windows 11 Workstation (otter)
 
 | Account | Username | Password |
 |---------|----------|----------|
+| Domain User | `ZOO\domainuser` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
 | Local Administrator | `Administrator` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
-| Domain User | `LUDUS\domainuser` | `password` |
 
-### DNS Server (DNS01)
+### File Server (magpie)
 
 | Account | Username | Password |
 |---------|----------|----------|
 | Local Administrator | `Administrator` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
-| Domain User | `LUDUS\domainuser` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
+| Domain User | `ZOO\domainuser` | `password` |
+
+### DNS Server (hawk)
+
+| Account | Username | Password |
+|---------|----------|----------|
+| Local Administrator | `Administrator` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
+| Domain User | `ZOO\domainuser` | `password` |
 
 ---
 
 ## Linux Machines
 
-### Web Server (WEB01)
+### Web Server (gecko)
 
 **OS Accounts:**
 
@@ -53,15 +53,15 @@
 | Local user | `webadmin` | `password` |
 | Root | `root` | `toor` |
 
-**Web Application — Company Portal (`http://10.X.10.31/`):**
+**Web Application — Company Portal (`http://10.X.10.112/`):**
 
 | Account | Email / Username | Password |
 |---------|-----------------|----------|
-| Portal user | `jsmith@ludus.domain` | `password` |
-| Portal user | `jdoe@ludus.domain` | `password` |
+| Portal user | `jsmith@zoo.local` | `password` |
+| Portal user | `jdoe@zoo.local` | `password` |
 | Portal admin | `admin` | `admin` |
 
-### Database Server (DB01)
+### Database Server (mole)
 
 | Account | Username | Password |
 |---------|----------|----------|
@@ -73,7 +73,7 @@
 | MySQL admin | `admin` | `admin` |
 | MySQL app user | `dbuser` | `dbuser` |
 
-### Mail Server (MAIL01)
+### Mail Server (crane)
 
 | Account | Username | Password |
 |---------|----------|----------|
@@ -83,7 +83,7 @@
 | Local user | `user` | `password` |
 | Root | `root` | `toor` |
 
-### FTP Server (FTP01)
+### FTP Server (ferret)
 
 | Account | Username | Password |
 |---------|----------|----------|

@@ -2,40 +2,42 @@
 #
 ludus:
   # ============================================================
-  # DOMAIN CONTROLLER - Primary DC for ludus.domain
+  # DOMAIN CONTROLLER - Primary DC for zoo.local
   # Manages AD, DNS (domain-integrated), DHCP, Group Policy
   # Credentials: Administrator / password (Ludus default)
   # ============================================================
   - vm_name: "{{ range_id }}-ad-dc-win2022-server-x64"
-    hostname: "{{ range_id }}-DC01-2022"
+    hostname: "{{ range_id }}-badger"
     template: win2022-server-x64-template
     vlan: 10
-    ip_last_octet: 11
+    ip_last_octet: 23
     ram_gb: 8
     cpus: 4
     windows:
       sysprep: false
     domain:
-      fqdn: ludus.domain
+      fqdn: zoo.local
       role: primary-dc
+    roles:
+      - ludus_ccdc_dc
 
   # ============================================================
   # WINDOWS 11 WORKSTATION - Domain-joined end-user workstation
   # Used for simulating user activity and lateral movement targets
-  # Credentials: ludus.domain\user / password (domain user)
+  # Credentials: zoo.local\user / password (domain user)
   # ============================================================
   - vm_name: "{{ range_id }}-ad-win11-22h2-enterprise-x64-1"
-    hostname: "{{ range_id }}-PC01-W11"
+    hostname: "{{ range_id }}-otter"
     template: win11-22h2-x64-enterprise-template
     vlan: 10
-    ip_last_octet: 21
+    ip_last_octet: 47
     ram_gb: 8
     cpus: 4
     windows:
       sysprep: true
       install_additional_tools: false
     domain:
-      fqdn: ludus.domain
+      fqdn: zoo.local
       role: member
     roles:
       - ludus_ccdc_workstation
@@ -57,10 +59,10 @@ ludus:
   #   - No package updates applied
   # ============================================================
   - vm_name: "{{ range_id }}-ubuntu-22-04-x64-server"
-    hostname: "{{ range_id }}-WEB01"
+    hostname: "{{ range_id }}-gecko"
     template: ubuntu-22.04-x64-server-template
     vlan: 10
-    ip_last_octet: 31
+    ip_last_octet: 112
     ram_gb: 4
     cpus: 2
     linux: true
@@ -88,10 +90,10 @@ ludus:
   #   - Default config comments show secure options disabled
   # ============================================================
   - vm_name: "{{ range_id }}-debian-12-x64-server"
-    hostname: "{{ range_id }}-DB01"
+    hostname: "{{ range_id }}-mole"
     template: debian-12-x64-server-template
     vlan: 10
-    ip_last_octet: 41
+    ip_last_octet: 68
     ram_gb: 4
     cpus: 2
     linux: true
@@ -103,10 +105,10 @@ ludus:
 
   # ============================================================
   # FILE SERVER (Windows Server 2022) - SMB Shares
-  # Domain-joined to ludus.domain
+  # Domain-joined to zoo.local
   # Service: SMB on port 445
-  # Shares: \\FILESVR\Public, \\FILESVR\Shared
-  # Credentials: Administrator / password, ludus.domain accounts
+  # Shares: \\magpie\Public, \\magpie\Shared
+  # Credentials: Administrator / password, zoo.local accounts
   # VULNS:
   #   - Everyone has Full Control on all shares
   #   - No share passwords required
@@ -117,16 +119,16 @@ ludus:
   #   - Default config comments show secure options disabled
   # ============================================================
   - vm_name: "{{ range_id }}-win2022-filesvr"
-    hostname: "{{ range_id }}-FILESVR"
+    hostname: "{{ range_id }}-magpie"
     template: win2022-server-x64-template
     vlan: 10
-    ip_last_octet: 51
+    ip_last_octet: 155
     ram_gb: 4
     cpus: 2
     windows:
       sysprep: true
     domain:
-      fqdn: ludus.domain
+      fqdn: zoo.local
       role: member
     roles:
       - ludus_ccdc_file_server
@@ -146,10 +148,10 @@ ludus:
   #   - No package updates applied
   # ============================================================
   - vm_name: "{{ range_id }}-debian-12-mailsvr"
-    hostname: "{{ range_id }}-MAIL01"
+    hostname: "{{ range_id }}-crane"
     template: debian-12-x64-server-template
     vlan: 10
-    ip_last_octet: 61
+    ip_last_octet: 34
     ram_gb: 4
     cpus: 2
     linux: true
@@ -163,7 +165,7 @@ ludus:
   # DNS SERVER (Windows Server 2022) - Windows DNS
   # Domain-joined, domain-integrated DNS zones
   # Service: DNS on port 53 (TCP/UDP)
-  # Credentials: Administrator / password, ludus.domain accounts
+  # Credentials: Administrator / password, zoo.local accounts
   # VULNS:
   #   - Zone transfers allowed to any host (AXFR to anyone)
   #   - Recursive queries allowed from any source (DNS amplification)
@@ -173,16 +175,16 @@ ludus:
   #   - Verbose DNS logging disabled (no audit trail)
   # ============================================================
   - vm_name: "{{ range_id }}-win2022-dnssvr"
-    hostname: "{{ range_id }}-DNS01"
+    hostname: "{{ range_id }}-hawk"
     template: win2022-server-x64-template
     vlan: 10
-    ip_last_octet: 71
+    ip_last_octet: 89
     ram_gb: 4
     cpus: 2
     windows:
       sysprep: true
     domain:
-      fqdn: ludus.domain
+      fqdn: zoo.local
       role: member
     roles:
       - ludus_ccdc_dns_server
@@ -202,10 +204,10 @@ ludus:
   #   - No package updates applied
   # ============================================================
   - vm_name: "{{ range_id }}-ubuntu-24-04-ftpsvr"
-    hostname: "{{ range_id }}-FTP01"
+    hostname: "{{ range_id }}-ferret"
     template: ubuntu-22.04-x64-server-template
     vlan: 10
-    ip_last_octet: 81
+    ip_last_octet: 201
     ram_gb: 4
     cpus: 2
     linux: true

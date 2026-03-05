@@ -8,13 +8,13 @@
     script: |
       Install-WindowsFeature -Name DNS -IncludeManagementTools
 
-# Configure forward lookup zone for ludus.domain
+# Configure forward lookup zone for zoo.local
 - name: "Configure DNS forward lookup zone"
   ansible.windows.win_powershell:
     script: |
       # Add a standard primary zone (not AD-integrated, since this is a member server)
       try {
-          Add-DnsServerPrimaryZone -Name "ludus.domain" -ZoneFile "ludus.domain.dns" -ErrorAction SilentlyContinue
+          Add-DnsServerPrimaryZone -Name "zoo.local" -ZoneFile "zoo.local.dns" -ErrorAction SilentlyContinue
       } catch {
           Write-Output "Zone may already exist"
       }
@@ -23,12 +23,12 @@
       $parts = $myIp.Split('.')
       $base = "$($parts[0]).$($parts[1]).$($parts[2])"
       # Add sample DNS records for services using dynamically derived IPs
-      Add-DnsServerResourceRecordA -ZoneName "ludus.domain" -Name "web" -IPv4Address "$base.31" -ErrorAction SilentlyContinue
-      Add-DnsServerResourceRecordA -ZoneName "ludus.domain" -Name "db" -IPv4Address "$base.41" -ErrorAction SilentlyContinue
-      Add-DnsServerResourceRecordA -ZoneName "ludus.domain" -Name "files" -IPv4Address "$base.51" -ErrorAction SilentlyContinue
-      Add-DnsServerResourceRecordA -ZoneName "ludus.domain" -Name "mail" -IPv4Address "$base.61" -ErrorAction SilentlyContinue
-      Add-DnsServerResourceRecordA -ZoneName "ludus.domain" -Name "ftp" -IPv4Address "$base.81" -ErrorAction SilentlyContinue
-      Add-DnsServerResourceRecordMX -ZoneName "ludus.domain" -Name "." -MailExchange "mail.ludus.domain" -Preference 10 -ErrorAction SilentlyContinue
+      Add-DnsServerResourceRecordA -ZoneName "zoo.local" -Name "web" -IPv4Address "$base.112" -ErrorAction SilentlyContinue
+      Add-DnsServerResourceRecordA -ZoneName "zoo.local" -Name "db" -IPv4Address "$base.68" -ErrorAction SilentlyContinue
+      Add-DnsServerResourceRecordA -ZoneName "zoo.local" -Name "files" -IPv4Address "$base.155" -ErrorAction SilentlyContinue
+      Add-DnsServerResourceRecordA -ZoneName "zoo.local" -Name "mail" -IPv4Address "$base.34" -ErrorAction SilentlyContinue
+      Add-DnsServerResourceRecordA -ZoneName "zoo.local" -Name "ftp" -IPv4Address "$base.201" -ErrorAction SilentlyContinue
+      Add-DnsServerResourceRecordMX -ZoneName "zoo.local" -Name "." -MailExchange "mail.zoo.local" -Preference 10 -ErrorAction SilentlyContinue
 
 # VULN: Allow zone transfers to any server
 - name: "VULN - Allow zone transfers to any host"
@@ -37,7 +37,7 @@
       # INSECURE: Allow AXFR to any host - attackers can dump full DNS zone
       # Secure option (DISABLED): Set-DnsServerZoneTransferPolicy to specific IPs
       # Secure option (DISABLED): SecureSecondaries = TransferToSecureServers
-      Set-DnsServerPrimaryZone -Name "ludus.domain" -SecureSecondaries TransferAnyServer -ErrorAction SilentlyContinue
+      Set-DnsServerPrimaryZone -Name "zoo.local" -SecureSecondaries TransferAnyServer -ErrorAction SilentlyContinue
       # Also allow for reverse zone if it exists
       Get-DnsServerZone | Where-Object { $_.IsReverseLookupZone } | ForEach-Object {
           Set-DnsServerPrimaryZone -Name $_.ZoneName -SecureSecondaries TransferAnyServer -ErrorAction SilentlyContinue
@@ -67,3 +67,35 @@
       # INSECURE: Disable DNS debug/event logging
       # Secure option (DISABLED): Set-DnsServerDiagnostics -All $true
       Set-DnsServerDiagnostics -All $false
+
+# Set solid dark blue desktop wallpaper
+- name: "Set dark blue desktop wallpaper"
+  ansible.windows.win_powershell:
+    script: |
+      Add-Type -AssemblyName System.Drawing
+      $bmpPath = "C:\Windows\Web\Wallpaper\background.bmp"
+      $bmp = New-Object System.Drawing.Bitmap(1920, 1080)
+      $g = [System.Drawing.Graphics]::FromImage($bmp)
+      $g.Clear([System.Drawing.Color]::FromArgb(15, 39, 72))
+      $g.Dispose()
+      $bmp.Save($bmpPath)
+      $bmp.Dispose()
+      # Apply for current session (Administrator/WinRM)
+      Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "Wallpaper" -Value $bmpPath
+      Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "WallpaperStyle" -Value "10"
+      Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "TileWallpaper" -Value "0"
+      # Apply for all future/existing user profiles
+      reg load HKU\TempHive "C:\Users\Default\NTUSER.DAT" 2>$null
+      Set-ItemProperty -Path "REGISTRY::HKU\TempHive\Control Panel\Desktop" -Name "Wallpaper" -Value $bmpPath -ErrorAction SilentlyContinue
+      Set-ItemProperty -Path "REGISTRY::HKU\TempHive\Control Panel\Desktop" -Name "WallpaperStyle" -Value "10" -ErrorAction SilentlyContinue
+      Set-ItemProperty -Path "REGISTRY::HKU\TempHive\Control Panel\Desktop" -Name "TileWallpaper" -Value "0" -ErrorAction SilentlyContinue
+      reg unload HKU\TempHive 2>$null
+      # Apply immediately for current user
+      Add-Type -TypeDefinition @"
+      using System.Runtime.InteropServices;
+      public class W {
+          [DllImport("user32.dll", CharSet=CharSet.Auto)]
+          public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
+      }
+"@
+      [W]::SystemParametersInfo(20, 0, $bmpPath, 3) | Out-Null

@@ -17,8 +17,8 @@ ludus templates list
 ## Step 1: Clone this repository on your Ludus host
 
 ```bash
-git clone <repo-url> ~/Ludus-AD-Range-Configured
-cd ~/Ludus-AD-Range-Configured
+git clone <repo-url> ~/CCDC-Prac-Mk2
+cd ~/CCDC-Prac-Mk2
 ```
 
 ## Step 2: Add all Ansible roles to Ludus
@@ -26,6 +26,7 @@ cd ~/Ludus-AD-Range-Configured
 Each role must be registered with Ludus before it can be used in the range config:
 
 ```bash
+ludus ansible role add -d roles/ludus_ccdc_dc
 ludus ansible role add -d roles/ludus_ccdc_web_server
 ludus ansible role add -d roles/ludus_ccdc_db_server
 ludus ansible role add -d roles/ludus_ccdc_file_server
@@ -65,12 +66,13 @@ ludus range deploy -t user-defined-roles --limit <VM_NAME> --only-roles <ROLE_NA
 
 | Role | VM | OS | Service | Ports |
 |------|----|----|---------|-------|
-| `ludus_ccdc_web_server` | WEB01 | Ubuntu 22.04 | Apache + PHP + Company Portal | 80, 443 |
-| `ludus_ccdc_db_server` | DB01 | Debian 12 | MariaDB/MySQL | 3306 |
-| `ludus_ccdc_file_server` | FILESVR | Windows Server 2022 | SMB Shares | 445 |
-| `ludus_ccdc_mail_server` | MAIL01 | Debian 12 | Postfix + Dovecot | 25, 110, 143 |
-| `ludus_ccdc_dns_server` | DNS01 | Windows Server 2022 | Windows DNS | 53 |
-| `ludus_ccdc_ftp_server` | FTP01 | Ubuntu 22.04 | vsftpd | 21 |
+| `ludus_ccdc_dc` | badger | Windows Server 2022 | Domain Controller | 53, 88, 389, 445 |
+| `ludus_ccdc_web_server` | gecko | Ubuntu 22.04 | Apache + PHP + Company Portal | 80, 443 |
+| `ludus_ccdc_db_server` | mole | Debian 12 | MariaDB/MySQL | 3306 |
+| `ludus_ccdc_file_server` | magpie | Windows Server 2022 | SMB Shares | 445 |
+| `ludus_ccdc_mail_server` | crane | Debian 12 | Postfix + Dovecot | 25, 110, 143 |
+| `ludus_ccdc_dns_server` | hawk | Windows Server 2022 | Windows DNS | 53 |
+| `ludus_ccdc_ftp_server` | ferret | Ubuntu 22.04 | vsftpd | 21 |
 
 ## Updating a Role
 
@@ -78,16 +80,16 @@ If you modify a role after deployment, re-add it and redeploy:
 
 ```bash
 ludus ansible role add -d roles/ludus_ccdc_web_server
-ludus range deploy -t user-defined-roles --limit {{ range_id }}-WEB01 --only-roles ludus_ccdc_web_server
+ludus range deploy -t user-defined-roles --limit {{ range_id }}-gecko --only-roles ludus_ccdc_web_server
 ```
 
 ## Web Server Role Variable
 
-The web server role has one configurable variable for the PHP ini path (defaults to PHP 8.3):
+The web server role has one configurable variable for the PHP ini path (defaults to PHP 8.1):
 
 ```yaml
 role_vars:
-  ludus_ccdc_web_server_php_ini_path: /etc/php/8.3/apache2/conf.d/99-insecure.ini
+  ludus_ccdc_web_server_php_ini_path: /etc/php/8.1/apache2/conf.d/99-insecure.ini
 ```
 
 If your Ubuntu template has a different PHP version, override this in the VM's `role_vars` in `range-config.yaml`.

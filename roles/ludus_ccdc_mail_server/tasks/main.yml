@@ -7,7 +7,7 @@
   ansible.builtin.shell: |
     debconf-set-selections <<EOF
     postfix postfix/main_mailer_type select Internet Site
-    postfix postfix/mailname string ludus.domain
+    postfix postfix/mailname string zoo.local
     EOF
   become: true
 
@@ -37,10 +37,10 @@
       biff = no
       append_dot_mydomain = no
 
-      myhostname = mail.ludus.domain
-      mydomain = ludus.domain
+      myhostname = mail.zoo.local
+      mydomain = zoo.local
       myorigin = $mydomain
-      mydestination = $myhostname, ludus.domain, localhost.localdomain, localhost
+      mydestination = $myhostname, zoo.local, localhost.localdomain, localhost
       mynetworks = 0.0.0.0/0
 
       # VULN: Accept mail from anyone (open relay)

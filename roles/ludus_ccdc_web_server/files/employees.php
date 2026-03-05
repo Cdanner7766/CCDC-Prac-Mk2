@@ -1,5 +1,5 @@
 <?php
-// Ludus Corporation Intranet — Employee Directory
+// Meridian Systems Intranet — Employee Directory
 // VULN: SQL injection in search (?q=)
 // VULN: XSS — search term and employee data echoed without escaping
 // VULN: Sensitive data (SSN, salary) exposed to any authenticated user
@@ -14,9 +14,9 @@ $user = htmlspecialchars($_SESSION['lc_user'] ?? 'Employee');
 // VULN: search parameter not sanitized
 $search   = $_GET['q'] ?? '';
 
-// Derive DB01 IP from the web server's own address
-$parts  = explode('.', $_SERVER['SERVER_ADDR'] ?? '10.10.10.31');
-$dbHost = "{$parts[0]}.{$parts[1]}.{$parts[2]}.41";
+// Derive DB IP from the web server's own address
+$parts  = explode('.', $_SERVER['SERVER_ADDR'] ?? '10.10.10.112');
+$dbHost = "{$parts[0]}.{$parts[1]}.{$parts[2]}.68";
 
 $employees = [];
 $db_error  = '';
@@ -50,7 +50,7 @@ try {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Employee Directory — Ludus Corporation</title>
+  <title>Employee Directory — Meridian Systems</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -210,7 +210,7 @@ try {
 
 <!-- ── Header ── -->
 <header class="header">
-  <div class="header-brand">&#x25A0; Ludus <span>Corporation</span></div>
+  <div class="header-brand">&#x25A0; Meridian <span>Corporation</span></div>
   <nav class="header-nav">
     <a href="home.php">Home</a>
     <a href="employees.php" class="active">Employees</a>

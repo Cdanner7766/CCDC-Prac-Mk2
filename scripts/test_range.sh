@@ -46,14 +46,14 @@ else
 fi
 
 # --- VM IPs ---
-DC="${BASE}.11"
-PC01="${BASE}.21"
-WEB="${BASE}.31"
-DB="${BASE}.41"
-FILE="${BASE}.51"
-MAIL="${BASE}.61"
-DNS="${BASE}.71"
-FTP="${BASE}.81"
+DC="${BASE}.23"
+PC01="${BASE}.47"
+WEB="${BASE}.112"
+DB="${BASE}.68"
+FILE="${BASE}.155"
+MAIL="${BASE}.34"
+DNS="${BASE}.89"
+FTP="${BASE}.201"
 
 echo -e "${BOLD}CCDC Range Validation${NC}"
 echo -e "Network base: ${CYAN}${BASE}.0/24${NC}"
@@ -69,17 +69,17 @@ check_port() {
 header "1. NETWORK CONNECTIVITY (Ping)"
 # =============================================================================
 declare -A HOSTS=(
-    ["DC (${DC})"]="$DC"
-    ["PC01 (${PC01})"]="$PC01"
-    ["WEB01 (${WEB})"]="$WEB"
-    ["DB01 (${DB})"]="$DB"
-    ["FILESVR (${FILE})"]="$FILE"
-    ["MAIL01 (${MAIL})"]="$MAIL"
-    ["DNS01 (${DNS})"]="$DNS"
-    ["FTP01 (${FTP})"]="$FTP"
+    ["badger (${DC})"]="$DC"
+    ["otter (${PC01})"]="$PC01"
+    ["gecko (${WEB})"]="$WEB"
+    ["mole (${DB})"]="$DB"
+    ["magpie (${FILE})"]="$FILE"
+    ["crane (${MAIL})"]="$MAIL"
+    ["hawk (${DNS})"]="$DNS"
+    ["ferret (${FTP})"]="$FTP"
 )
 
-for name in "DC (${DC})" "PC01 (${PC01})" "WEB01 (${WEB})" "DB01 (${DB})" "FILESVR (${FILE})" "MAIL01 (${MAIL})" "DNS01 (${DNS})" "FTP01 (${FTP})"; do
+for name in "badger (${DC})" "otter (${PC01})" "gecko (${WEB})" "mole (${DB})" "magpie (${FILE})" "crane (${MAIL})" "hawk (${DNS})" "ferret (${FTP})"; do
     ip="${HOSTS[$name]}"
     if ping -c 1 -W 3 "$ip" &>/dev/null; then
         pass "$name - reachable"
@@ -108,7 +108,7 @@ else
 fi
 
 # Check index page content (company portal login)
-if curl -s --connect-timeout 5 "http://${WEB}/" 2>/dev/null | grep -qi "Ludus Corporation\|Employee Portal"; then
+if curl -s --connect-timeout 5 "http://${WEB}/" 2>/dev/null | grep -qi "Meridian Systems\|Employee Portal"; then
     pass "Company portal login page served correctly"
 else
     fail "Company portal login page missing expected content"
@@ -135,11 +135,11 @@ fi
 # The session redirect to home.php confirms authentication succeeded.
 COOKIES_DB=$(mktemp /tmp/ccdc_cookies_db_XXXX.txt)
 LOGIN_RESP=$(curl -s -c "$COOKIES_DB" \
-    -d "email=jsmith%40ludus.domain&password=anypass" \
+    -d "email=jsmith%40zoo.local&password=anypass" \
     -L --connect-timeout 5 "http://${WEB}/index.php" 2>/dev/null)
 rm -f "$COOKIES_DB"
-if echo "$LOGIN_RESP" | grep -qi "Intranet\|Dashboard\|Employee Portal\|Ludus Corporation"; then
-    pass "Web login with DB employee (jsmith@ludus.domain) redirected to home"
+if echo "$LOGIN_RESP" | grep -qi "Intranet\|Dashboard\|Employee Portal\|Meridian Systems"; then
+    pass "Web login with DB employee (jsmith@zoo.local) redirected to home"
 else
     fail "Web login with DB employee failed (DB unreachable or employees table empty)"
 fi
@@ -233,7 +233,7 @@ if command -v smbclient &>/dev/null; then
 
     # Try reading a file from Public share
     FILE_CONTENT=$(smbclient "//${FILE}/Public" -N -c "get readme.txt -" 2>/dev/null)
-    if echo "$FILE_CONTENT" | grep -qi "CCDC"; then
+    if echo "$FILE_CONTENT" | grep -qi "Meridian"; then
         pass "Can read files from Public share anonymously (VULN: Everyone Full Control)"
     else
         warn "Could not read Public share files (may need domain context)"
@@ -320,32 +320,32 @@ fi
 
 # DNS queries
 if command -v dig &>/dev/null; then
-    # Query for web.ludus.domain
-    DIG_RESULT=$(dig @"$DNS" web.ludus.domain +short +time=5 2>/dev/null)
+    # Query for web.zoo.local
+    DIG_RESULT=$(dig @"$DNS" web.zoo.local +short +time=5 2>/dev/null)
     if [ -n "$DIG_RESULT" ]; then
-        pass "DNS resolves web.ludus.domain -> ${DIG_RESULT}"
+        pass "DNS resolves web.zoo.local -> ${DIG_RESULT}"
     else
-        fail "DNS did not resolve web.ludus.domain"
+        fail "DNS did not resolve web.zoo.local"
     fi
 
-    # Query for mail.ludus.domain
-    DIG_RESULT=$(dig @"$DNS" mail.ludus.domain +short +time=5 2>/dev/null)
+    # Query for mail.zoo.local
+    DIG_RESULT=$(dig @"$DNS" mail.zoo.local +short +time=5 2>/dev/null)
     if [ -n "$DIG_RESULT" ]; then
-        pass "DNS resolves mail.ludus.domain -> ${DIG_RESULT}"
+        pass "DNS resolves mail.zoo.local -> ${DIG_RESULT}"
     else
-        fail "DNS did not resolve mail.ludus.domain"
+        fail "DNS did not resolve mail.zoo.local"
     fi
 
     # MX record
-    MX_RESULT=$(dig @"$DNS" ludus.domain MX +short +time=5 2>/dev/null)
+    MX_RESULT=$(dig @"$DNS" zoo.local MX +short +time=5 2>/dev/null)
     if [ -n "$MX_RESULT" ]; then
         pass "MX record: ${MX_RESULT}"
     else
-        fail "No MX record for ludus.domain"
+        fail "No MX record for zoo.local"
     fi
 
     # Zone transfer (vulnerability check)
-    AXFR_RESULT=$(dig @"$DNS" ludus.domain AXFR +time=5 2>/dev/null)
+    AXFR_RESULT=$(dig @"$DNS" zoo.local AXFR +time=5 2>/dev/null)
     if echo "$AXFR_RESULT" | grep -q "web\|mail\|ftp"; then
         pass "Zone transfer (AXFR) allowed (VULN: full zone dump possible)"
     else

@@ -1,0 +1,35 @@
+---
+# tasks file for ludus_ccdc_dc
+# Domain Controller configuration for CCDC practice range
+
+# Set solid dark blue desktop wallpaper
+- name: "Set dark blue desktop wallpaper"
+  ansible.windows.win_powershell:
+    script: |
+      Add-Type -AssemblyName System.Drawing
+      $bmpPath = "C:\Windows\Web\Wallpaper\background.bmp"
+      $bmp = New-Object System.Drawing.Bitmap(1920, 1080)
+      $g = [System.Drawing.Graphics]::FromImage($bmp)
+      $g.Clear([System.Drawing.Color]::FromArgb(15, 39, 72))
+      $g.Dispose()
+      $bmp.Save($bmpPath)
+      $bmp.Dispose()
+      # Apply for current session (Administrator/WinRM)
+      Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "Wallpaper" -Value $bmpPath
+      Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "WallpaperStyle" -Value "10"
+      Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name "TileWallpaper" -Value "0"
+      # Apply for all future/existing user profiles
+      reg load HKU\TempHive "C:\Users\Default\NTUSER.DAT" 2>$null
+      Set-ItemProperty -Path "REGISTRY::HKU\TempHive\Control Panel\Desktop" -Name "Wallpaper" -Value $bmpPath -ErrorAction SilentlyContinue
+      Set-ItemProperty -Path "REGISTRY::HKU\TempHive\Control Panel\Desktop" -Name "WallpaperStyle" -Value "10" -ErrorAction SilentlyContinue
+      Set-ItemProperty -Path "REGISTRY::HKU\TempHive\Control Panel\Desktop" -Name "TileWallpaper" -Value "0" -ErrorAction SilentlyContinue
+      reg unload HKU\TempHive 2>$null
+      # Apply immediately for current user
+      Add-Type -TypeDefinition @"
+      using System.Runtime.InteropServices;
+      public class W {
+          [DllImport("user32.dll", CharSet=CharSet.Auto)]
+          public static extern int SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
+      }
+"@
+      [W]::SystemParametersInfo(20, 0, $bmpPath, 3) | Out-Null

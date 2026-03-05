@@ -4,7 +4,7 @@
 
 This Ludus range deploys a full Active Directory environment with 9 virtual machines across 2 VLANs, designed for CCDC (Collegiate Cyber Defense Competition) practice. The environment contains intentional vulnerabilities across all service VMs that blue teams must identify and remediate while maintaining service availability.
 
-**Domain:** `ludus.domain`
+**Domain:** `zoo.local`
 **Network:** `10.{RANGE_ID}.0.0/16` (VLAN determines third octet)
 
 ---
@@ -13,17 +13,17 @@ This Ludus range deploys a full Active Directory environment with 9 virtual mach
 
 ```
 VLAN 10 - Corporate Network (10.X.10.0/24)
-├── DC01-2022    (.11)  - Domain Controller (Windows Server 2022)
-├── PC01-W11     (.21)  - Workstation (Windows 11 Enterprise)
-├── WEB01        (.31)  - Web Server (Ubuntu 24.04)
-├── DB01         (.41)  - Database Server (Debian 12)
-├── FILESVR      (.51)  - File Server (Windows Server 2022)
-├── MAIL01       (.61)  - Mail Server (Debian 12)
-├── DNS01        (.71)  - DNS Server (Windows Server 2022)
-└── FTP01        (.81)  - FTP Server (Ubuntu 22.04)
+├── badger      (.23)  - Domain Controller (Windows Server 2022)
+├── otter       (.47)  - Workstation (Windows 11 Enterprise)
+├── gecko       (.112) - Web Server (Ubuntu 22.04)
+├── mole        (.68)  - Database Server (Debian 12)
+├── magpie      (.155) - File Server (Windows Server 2022)
+├── crane       (.34)  - Mail Server (Debian 12)
+├── hawk        (.89)  - DNS Server (Windows Server 2022)
+└── ferret      (.201) - FTP Server (Ubuntu 22.04)
 
 VLAN 99 - Attacker Network (10.X.99.0/24)
-└── kali         (.1)   - Kali Linux (Red Team)
+└── kali        (.1)   - Kali Linux (Red Team)
 ```
 
 ### Firewall Rules
@@ -38,59 +38,59 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 
 ## Machine Details
 
-### 1. Domain Controller (DC01-2022)
+### 1. Domain Controller (badger)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-DC01-2022` |
+| Hostname | `{RANGE_ID}-badger` |
 | OS | Windows Server 2022 |
-| IP | `10.X.10.11` |
+| IP | `10.X.10.23` |
 | RAM / CPUs | 8 GB / 4 |
-| Domain Role | Primary DC for `ludus.domain` |
+| Domain Role | Primary DC for `zoo.local` |
 
 **Credentials:**
 
 | Account | Username | Password |
 |---------|----------|----------|
 | Local Administrator | `Administrator` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
-| Domain User | `LUDUS\domainuser` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
+| Domain User | `ZOO\domainuser` | `password` |
 
 **Services:** Active Directory, DNS (domain-integrated), DHCP, Group Policy, Kerberos, LDAP
 
 ---
 
-### 2. Windows 11 Workstation (PC01-W11)
+### 2. Windows 11 Workstation (otter)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-PC01-W11` |
+| Hostname | `{RANGE_ID}-otter` |
 | OS | Windows 11 22H2 Enterprise |
-| IP | `10.X.10.21` |
+| IP | `10.X.10.47` |
 | RAM / CPUs | 8 GB / 4 |
-| Domain Role | Member of `ludus.domain` |
+| Domain Role | Member of `zoo.local` |
 
 **Credentials:**
 
 | Account | Username | Password |
 |---------|----------|----------|
-| Domain User (autologon) | `LUDUS\domainuser` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
+| Domain User (autologon) | `ZOO\domainuser` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
 | Local Administrator | `Administrator` | `password` |
 
 **Installed Software:** Firefox, Chrome, VSCode, Burp Suite, 7zip, Process Hacker, ILSpy, Microsoft Office 2019 (64-bit)
 
 ---
 
-### 3. Web Server (WEB01)
+### 3. Web Server (gecko)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-WEB01` |
-| OS | Ubuntu 24.04 Desktop |
-| IP | `10.X.10.31` |
+| Hostname | `{RANGE_ID}-gecko` |
+| OS | Ubuntu 22.04 Desktop |
+| IP | `10.X.10.112` |
 | RAM / CPUs | 4 GB / 2 |
-| Service | Apache 2 + PHP 8.3 |
+| Service | Apache 2 + PHP 8.1 |
 | Ports | 80/tcp (HTTP) |
 | Web App | Company intranet portal — login, dashboard, employee directory |
 
@@ -112,9 +112,9 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 | 3 | **Apache version disclosure** | `ServerTokens Full` exposes full Apache version in headers | `/etc/apache2/conf-available/security.conf` |
 | 4 | **Server signature enabled** | `ServerSignature On` shows Apache version on error pages | `/etc/apache2/conf-available/security.conf` |
 | 5 | **HTTP TRACE enabled** | `TraceEnable On` allows cross-site tracing attacks | `/etc/apache2/conf-available/security.conf` |
-| 6 | **PHP display_errors On** | Verbose PHP errors shown to users, leaking paths and code | `/etc/php/8.3/apache2/conf.d/99-insecure.ini` |
-| 7 | **PHP expose_php On** | `X-Powered-By` header reveals PHP version | `/etc/php/8.3/apache2/conf.d/99-insecure.ini` |
-| 8 | **PHP allow_url_include On** | Enables remote file inclusion (RFI) attacks | `/etc/php/8.3/apache2/conf.d/99-insecure.ini` |
+| 6 | **PHP display_errors On** | Verbose PHP errors shown to users, leaking paths and code | `/etc/php/8.1/apache2/conf.d/99-insecure.ini` |
+| 7 | **PHP expose_php On** | `X-Powered-By` header reveals PHP version | `/etc/php/8.1/apache2/conf.d/99-insecure.ini` |
+| 8 | **PHP allow_url_include On** | Enables remote file inclusion (RFI) attacks | `/etc/php/8.1/apache2/conf.d/99-insecure.ini` |
 | 9 | **phpinfo() page exposed** | `/info.php` exposes full server configuration | `/var/www/html/info.php` |
 | 10 | **World-writable document root** | `chmod 777` on `/var/www/html` — any user can modify web content | Directory permissions |
 | 11 | **Weak local accounts** | `admin:admin`, `webadmin:password`, `root:toor` | `/etc/passwd`, `/etc/shadow` |
@@ -128,13 +128,13 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 
 ---
 
-### 4. Database Server (DB01)
+### 4. Database Server (mole)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-DB01` |
+| Hostname | `{RANGE_ID}-mole` |
 | OS | Debian 12 Server |
-| IP | `10.X.10.41` |
+| IP | `10.X.10.68` |
 | RAM / CPUs | 4 GB / 2 |
 | Service | MariaDB (MySQL-compatible) |
 | Ports | 3306/tcp (MySQL) |
@@ -176,15 +176,15 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 
 ---
 
-### 5. File Server (FILESVR)
+### 5. File Server (magpie)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-FILESVR` |
+| Hostname | `{RANGE_ID}-magpie` |
 | OS | Windows Server 2022 |
-| IP | `10.X.10.51` |
+| IP | `10.X.10.155` |
 | RAM / CPUs | 4 GB / 2 |
-| Domain Role | Member of `ludus.domain` |
+| Domain Role | Member of `zoo.local` |
 | Service | SMB File Shares |
 | Ports | 445/tcp (SMB), 139/tcp (NetBIOS) |
 
@@ -193,22 +193,22 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 | Account | Username | Password |
 |---------|----------|----------|
 | Local Administrator | `Administrator` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
-| Domain User | `LUDUS\domainuser` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
+| Domain User | `ZOO\domainuser` | `password` |
 
 **SMB Shares:**
 
 | Share | Path | Permissions |
 |-------|------|-------------|
-| `\\FILESVR\Public` | `C:\Shares\Public` | Everyone: Full Control, Guest: Full Control |
-| `\\FILESVR\Shared` | `C:\Shares\Shared` | Everyone: Full Control, Guest: Full Control |
+| `\\magpie\Public` | `C:\Shares\Public` | Everyone: Full Control, Guest: Full Control |
+| `\\magpie\Shared` | `C:\Shares\Shared` | Everyone: Full Control, Guest: Full Control |
 
 **Sensitive Files in Shares:**
 
 | File | Location | Contents |
 |------|----------|----------|
-| `readme.txt` | `\\FILESVR\Public\` | Network credentials (`admin/admin`), WiFi password (`CompanyWifi123`) |
-| `IT_Notes.txt` | `\\FILESVR\Shared\` | Server passwords, default admin password (`P@ssw0rd!`), DB root password |
+| `readme.txt` | `\\magpie\Public\` | Network credentials (`admin/admin`), WiFi password (`CompanyWifi123`) |
+| `IT_Notes.txt` | `\\magpie\Shared\` | Server passwords, default admin password (`P@ssw0rd!`), DB root password |
 
 **Vulnerabilities:**
 
@@ -225,13 +225,13 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 
 ---
 
-### 6. Mail Server (MAIL01)
+### 6. Mail Server (crane)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-MAIL01` |
+| Hostname | `{RANGE_ID}-crane` |
 | OS | Debian 12 Server |
-| IP | `10.X.10.61` |
+| IP | `10.X.10.34` |
 | RAM / CPUs | 4 GB / 2 |
 | Services | Postfix (SMTP), Dovecot (IMAP/POP3) |
 | Ports | 25/tcp (SMTP), 110/tcp (POP3), 143/tcp (IMAP) |
@@ -262,15 +262,15 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 
 ---
 
-### 7. DNS Server (DNS01)
+### 7. DNS Server (hawk)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-DNS01` |
+| Hostname | `{RANGE_ID}-hawk` |
 | OS | Windows Server 2022 |
-| IP | `10.X.10.71` |
+| IP | `10.X.10.89` |
 | RAM / CPUs | 4 GB / 2 |
-| Domain Role | Member of `ludus.domain` |
+| Domain Role | Member of `zoo.local` |
 | Service | Windows DNS Server |
 | Ports | 53/tcp, 53/udp (DNS) |
 
@@ -279,19 +279,19 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 | Account | Username | Password |
 |---------|----------|----------|
 | Local Administrator | `Administrator` | `password` |
-| Domain Admin | `LUDUS\domainadmin` | `password` |
-| Domain User | `LUDUS\domainuser` | `password` |
+| Domain Admin | `ZOO\domainadmin` | `password` |
+| Domain User | `ZOO\domainuser` | `password` |
 
-**DNS Records (ludus.domain zone):**
+**DNS Records (zoo.local zone):**
 
 | Record | Type | Value |
 |--------|------|-------|
-| `web.ludus.domain` | A | `10.X.10.31` |
-| `db.ludus.domain` | A | `10.X.10.41` |
-| `files.ludus.domain` | A | `10.X.10.51` |
-| `mail.ludus.domain` | A | `10.X.10.61` |
-| `ftp.ludus.domain` | A | `10.X.10.81` |
-| `ludus.domain` | MX | `mail.ludus.domain` (priority 10) |
+| `web.zoo.local` | A | `10.X.10.112` |
+| `db.zoo.local` | A | `10.X.10.68` |
+| `files.zoo.local` | A | `10.X.10.155` |
+| `mail.zoo.local` | A | `10.X.10.34` |
+| `ftp.zoo.local` | A | `10.X.10.201` |
+| `zoo.local` | MX | `mail.zoo.local` (priority 10) |
 
 **Vulnerabilities:**
 
@@ -305,13 +305,13 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 
 ---
 
-### 8. FTP Server (FTP01)
+### 8. FTP Server (ferret)
 
 | Property | Value |
 |----------|-------|
-| Hostname | `{RANGE_ID}-FTP01` |
+| Hostname | `{RANGE_ID}-ferret` |
 | OS | Ubuntu 22.04 Server |
-| IP | `10.X.10.81` |
+| IP | `10.X.10.201` |
 | RAM / CPUs | 4 GB / 2 |
 | Service | vsftpd 3.0.5 |
 | Ports | 21/tcp (FTP), 40000-40100/tcp (passive) |
@@ -430,10 +430,10 @@ VLAN 99 - Attacker Network (10.X.99.0/24)
 
 | Machine | Vulnerability Count |
 |---------|:-------------------:|
-| WEB01 | 18 |
-| DB01 | 10 |
-| FILESVR | 8 |
-| MAIL01 | 9 |
-| DNS01 | 5 |
-| FTP01 | 10 |
+| gecko | 18 |
+| mole | 10 |
+| magpie | 8 |
+| crane | 9 |
+| hawk | 5 |
+| ferret | 10 |
 | **Total** | **60** |

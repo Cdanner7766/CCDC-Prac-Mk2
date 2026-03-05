@@ -1,5 +1,5 @@
 <?php
-// Ludus Corporation Intranet — Dashboard
+// Meridian Systems Intranet — Dashboard
 
 session_start();
 if (empty($_SESSION['lc_logged_in'])) {
@@ -14,7 +14,7 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ludus Corporation — Intranet</title>
+  <title>Meridian Systems — Intranet</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -183,7 +183,7 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
 
 <!-- ── Header ── -->
 <header class="header">
-  <div class="header-brand">&#x25A0; Ludus <span>Corporation</span></div>
+  <div class="header-brand">&#x25A0; Meridian <span>Corporation</span></div>
   <nav class="header-nav">
     <a href="home.php" class="active">Home</a>
     <a href="employees.php">Employees</a>
@@ -201,7 +201,7 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
   <div class="welcome-banner">
     <div>
       <div class="welcome-title">Welcome back, <?= $user ?>.</div>
-      <div class="welcome-sub">Ludus Corporation Internal Portal</div>
+      <div class="welcome-sub">Meridian Systems Internal Portal</div>
     </div>
     <div class="welcome-date">
       <?= date('l, F j Y') ?><br>
@@ -236,7 +236,7 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
             <div class="ann-meta">Finance &bull; <?= date('M j, Y', strtotime('-3 days')) ?></div>
             <div class="ann-text">
               The Q3 earnings summary has been posted to the shared drive at
-              <code>\\FILESVR\Shared\Finance\Q3_Report.xlsx</code>.
+              <code>\\magpie\Shared\Finance\Q3_Report.xlsx</code>.
               All department heads should review before the Friday all-hands.
             </div>
           </div>
@@ -261,7 +261,7 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
             <div class="ann-title">Office Closed — Company Holiday</div>
             <div class="ann-meta">HR &bull; <?= date('M j, Y', strtotime('-14 days')) ?></div>
             <div class="ann-text">
-              All Ludus Corporation offices will be closed on the 25th for the
+              All Meridian Systems offices will be closed on the 25th for the
               company holiday. Essential IT services will remain monitored.
             </div>
           </div>
@@ -280,7 +280,7 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
             <div class="link-icon icon-purple">&#x2699;&#xFE0F;</div>
             <div class="link-label">System Info (PHP)</div>
           </a>
-          <a href="mailto:helpdesk@ludus.domain" class="link-item">
+          <a href="mailto:helpdesk@zoo.local" class="link-item">
             <div class="link-icon icon-green">&#x1F4E7;</div>
             <div class="link-label">IT Help Desk</div>
           </a>
@@ -297,23 +297,23 @@ $email= htmlspecialchars($_SESSION['lc_email'] ?? '');
       <div class="card" style="margin-bottom:20px;">
         <div class="card-title">Infrastructure Status</div>
         <div class="status-row">
-          <span>Web Server (WEB01)</span>
+          <span>Web Server</span>
           <span class="status-badge badge-online">Online</span>
         </div>
         <div class="status-row">
-          <span>Database (DB01)</span>
+          <span>Database</span>
           <span class="status-badge badge-online">Online</span>
         </div>
         <div class="status-row">
-          <span>Mail Server (MAIL01)</span>
+          <span>Mail Server</span>
           <span class="status-badge badge-online">Online</span>
         </div>
         <div class="status-row">
-          <span>File Server (FILESVR)</span>
+          <span>File Server</span>
           <span class="status-badge badge-online">Online</span>
         </div>
         <div class="status-row">
-          <span>DNS Server (DNS01)</span>
+          <span>DNS Server</span>
           <span class="status-badge badge-online">Online</span>
         </div>
         <div class="status-row">

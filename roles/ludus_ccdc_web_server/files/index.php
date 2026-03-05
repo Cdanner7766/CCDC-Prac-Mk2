@@ -1,5 +1,5 @@
 <?php
-// Ludus Corporation Employee Portal — Login Page
+// Meridian Systems Employee Portal — Login Page
 // VULN: SQL injection on the email field (no prepared statements)
 // VULN: DB credentials hardcoded in source (admin:admin)
 // VULN: PHP display_errors leaks full PDO exception messages to the browser
@@ -17,9 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = $_POST['email']    ?? '';
     $pass  = $_POST['password'] ?? '';
 
-    // Derive DB01 IP from server's own address — DB01 is always .41 on same /24
-    $parts  = explode('.', $_SERVER['SERVER_ADDR'] ?? '10.10.10.31');
-    $dbHost = "{$parts[0]}.{$parts[1]}.{$parts[2]}.41";
+    // Derive DB IP from server's own address — DB is always .68 on same /24
+    $parts  = explode('.', $_SERVER['SERVER_ADDR'] ?? '10.10.10.112');
+    $dbHost = "{$parts[0]}.{$parts[1]}.{$parts[2]}.68";
 
     $authenticated = false;
 
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $authenticated            = true;
         $_SESSION['lc_logged_in'] = true;
         $_SESSION['lc_user']      = 'Administrator';
-        $_SESSION['lc_email']     = 'admin@ludus.domain';
+        $_SESSION['lc_email']     = 'admin@zoo.local';
     }
 
     if ($authenticated) {
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ludus Corporation — Employee Portal</title>
+  <title>Meridian Systems — Employee Portal</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -190,7 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="card">
     <div class="brand">
       <div class="brand-icon">&#x1F3E2;</div>
-      <div class="brand-name">Ludus Corporation</div>
+      <div class="brand-name">Meridian Systems</div>
       <div class="brand-sub">Employee Portal &mdash; Internal Access Only</div>
     </div>
 
@@ -205,7 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="POST" autocomplete="off">
       <label for="email">Email Address</label>
       <input type="text" id="email" name="email"
-             placeholder="you@ludus.domain"
+             placeholder="you@zoo.local"
              value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
 
       <label for="password">Password</label>
@@ -218,6 +218,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <p class="hint">Contact IT Help Desk for login issues &mdash; ext. 4357</p>
   </div>
 
-  <footer>&copy; <?= date('Y') ?> Ludus Corporation. All rights reserved. Unauthorized access is prohibited.</footer>
+  <footer>&copy; <?= date('Y') ?> Meridian Systems. All rights reserved. Unauthorized access is prohibited.</footer>
 </body>
 </html>
